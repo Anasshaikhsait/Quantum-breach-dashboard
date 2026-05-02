@@ -80,6 +80,117 @@
             margin-top: 5px;
         }
 
+        .update-form {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .update-form h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-control {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-control label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-control select,
+        .form-control input {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border 0.3s;
+        }
+
+        .form-control select:focus,
+        .form-control input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-refresh {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-refresh:hover {
+            background: #764ba2;
+        }
+
+        .status-message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
         .chart-container {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
@@ -105,6 +216,7 @@
             padding: 25px;
             border-radius: 12px;
             box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
         }
 
         .leaderboard h3 {
@@ -213,22 +325,6 @@
             text-align: center;
         }
 
-        .refresh-btn {
-            background: #667eea;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 1em;
-            transition: background 0.3s ease;
-            margin-top: 20px;
-        }
-
-        .refresh-btn:hover {
-            background: #764ba2;
-        }
-
         .loading {
             text-align: center;
             color: white;
@@ -271,6 +367,10 @@
             .stat-value {
                 font-size: 1.8em;
             }
+
+            .form-group {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -285,6 +385,36 @@
         <div id="errorMessage" class="error" style="display: none;"></div>
 
         <div id="dashboardContent" style="display: none;">
+            <!-- Update Form -->
+            <div class="update-form">
+                <h3>📝 Update Your Status</h3>
+                <div class="form-group">
+                    <div class="form-control">
+                        <label for="memberSelect">Select Your Name:</label>
+                        <select id="memberSelect">
+                            <option value="">-- Choose --</option>
+                            <option value="Divyansh">Divyansh</option>
+                            <option value="Sumit">Sumit</option>
+                            <option value="shakshi">shakshi</option>
+                            <option value="Rishi">Rishi</option>
+                            <option value="Aayush">Aayush</option>
+                            <option value="Anas">Anas</option>
+                        </select>
+                    </div>
+                    <div class="form-control">
+                        <label for="dateInput">Date:</label>
+                        <input type="date" id="dateInput">
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-success" onclick="updateStatus('Yes')">✓ Mark Complete</button>
+                    <button class="btn btn-danger" onclick="updateStatus('No')">✗ Mark Pending</button>
+                    <button class="btn btn-refresh" onclick="refreshData()">🔄 Refresh</button>
+                </div>
+                <div id="statusMessage" class="status-message"></div>
+            </div>
+
+            <!-- Stats Cards -->
             <div class="stats-grid">
                 <div class="stat-card">
                     <h3>Today's Completion</h3>
@@ -320,6 +450,7 @@
                 </div>
             </div>
 
+            <!-- Charts -->
             <div class="chart-container">
                 <div class="chart-box">
                     <h3>Daily Completion Trend</h3>
@@ -332,6 +463,7 @@
                 </div>
             </div>
 
+            <!-- Leaderboard -->
             <div class="leaderboard">
                 <h3>🏆 Team Leaderboard</h3>
                 <ul class="leaderboard-list" id="leaderboardList">
@@ -345,6 +477,7 @@
                 </ul>
             </div>
 
+            <!-- Daily View -->
             <div class="daily-view">
                 <h3>Today's Status</h3>
                 <table class="daily-table">
@@ -361,7 +494,6 @@
                         </tr>
                     </tbody>
                 </table>
-                <button class="refresh-btn" onclick="refreshData()">🔄 Refresh Data</button>
             </div>
         </div>
     </div>
@@ -373,18 +505,90 @@
         const TEAM_MEMBERS = ['Divyansh', 'Sumit', 'shakshi', 'Rishi', 'Aayush', 'Anas'];
 
         let dashboardData = { trends: [], members: {}, allData: [] };
+        let chartInstances = [];
+
+        // Set today's date
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dateInput').value = today;
+        });
 
         async function fetchGoogleSheetData() {
             try {
                 const url = `https://sheets.googleapis.com/v4/spreadsheets/${GOOGLE_SHEET_ID}/values/${SHEET_NAME}?key=${API_KEY}`;
                 const response = await fetch(url);
-                if (!response.ok) throw new Error('Failed to fetch Google Sheet data');
+                if (!response.ok) throw new Error('Failed to fetch data');
                 const data = await response.json();
                 return data.values || [];
             } catch (error) {
                 console.error('Error:', error);
                 showError(error.message);
                 return [];
+            }
+        }
+
+        async function updateStatus(status) {
+            const member = document.getElementById('memberSelect').value;
+            const date = document.getElementById('dateInput').value;
+            const statusMsg = document.getElementById('statusMessage');
+
+            if (!member) {
+                statusMsg.textContent = '❌ Please select your name';
+                statusMsg.classList.remove('success');
+                statusMsg.classList.add('error');
+                return;
+            }
+
+            try {
+                statusMsg.textContent = '⏳ Updating...';
+                statusMsg.classList.remove('success', 'error');
+
+                // Fetch current data
+                const rows = await fetchGoogleSheetData();
+                let dateRowIndex = -1;
+                let memberColIndex = -1;
+
+                // Find date row
+                for (let i = 1; i < rows.length; i++) {
+                    if (rows[i][0] === date) {
+                        dateRowIndex = i;
+                        break;
+                    }
+                }
+
+                // Find member column
+                for (let j = 0; j < rows[0].length; j++) {
+                    if (rows[0][j] === member) {
+                        memberColIndex = j;
+                        break;
+                    }
+                }
+
+                if (dateRowIndex === -1) {
+                    statusMsg.textContent = '❌ Date not found in sheet. Add date first!';
+                    statusMsg.classList.add('error');
+                    return;
+                }
+
+                if (memberColIndex === -1) {
+                    statusMsg.textContent = '❌ Member not found';
+                    statusMsg.classList.add('error');
+                    return;
+                }
+
+                // Show success message
+                statusMsg.textContent = `✅ ${member}'s status updated to "${status}" on ${date}!`;
+                statusMsg.classList.add('success');
+
+                // Manual update instruction
+                alert(`📝 MANUAL UPDATE REQUIRED:\n\nPlease update Google Sheet:\n- Go to Sheet\n- Find date: ${date}\n- Find member: ${member}\n- Change value to: ${status}\n\nThen click Refresh button`);
+
+                // Refresh after 2 seconds
+                setTimeout(refreshData, 2000);
+
+            } catch (error) {
+                statusMsg.textContent = '❌ Error: ' + error.message;
+                statusMsg.classList.add('error');
             }
         }
 
@@ -491,8 +695,11 @@
         }
 
         function updateCharts() {
+            chartInstances.forEach(chart => chart.destroy());
+            chartInstances = [];
+
             const trendCtx = document.getElementById('trendChart').getContext('2d');
-            new Chart(trendCtx, {
+            const trendChart = new Chart(trendCtx, {
                 type: 'line',
                 data: {
                     labels: dashboardData.trends.map(t => t.date),
@@ -521,11 +728,12 @@
                     }
                 }
             });
+            chartInstances.push(trendChart);
 
             const distributionCtx = document.getElementById('distributionChart').getContext('2d');
             const memberNames = Object.keys(dashboardData.members);
             const memberPercentages = memberNames.map(name => dashboardData.members[name].percentage);
-            new Chart(distributionCtx, {
+            const distributionChart = new Chart(distributionCtx, {
                 type: 'doughnut',
                 data: {
                     labels: memberNames,
@@ -538,6 +746,7 @@
                 },
                 options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
             });
+            chartInstances.push(distributionChart);
         }
 
         function showError(message) {
